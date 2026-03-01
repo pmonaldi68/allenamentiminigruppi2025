@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ASD Cynthia 1920 | Prenotazioni Allenamenti</title>
+  <style>
+    :root {
+      --white: #ffffff;
+      --sky: #2fa8ff;
+      --sky-light: #e8f5ff;
+      --gold: #d4af37;
+      --text: #16324a;
+      --success: #1f9d55;
+      --danger: #d7263d;
+      --shadow: 0 8px 30px rgba(22, 50, 74, 0.1);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Inter", "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(160deg, var(--sky-light), #fefefe 40%, #fff9e9);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .container {
+      width: min(100%, 920px);
+      margin: 0 auto;
+      padding: 18px 14px 32px;
+    }
+
+    .brand {
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .logo {
+      width: 96px;
+      height: 96px;
+      border-radius: 999px;
+      border: 3px solid var(--gold);
+      background: var(--white);
+      object-fit: contain;
+      padding: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .brand-fallback {
+      width: 96px;
+      height: 96px;
+      margin: 0 auto;
+      border-radius: 999px;
+      border: 3px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: var(--sky);
+      background: var(--white);
+      box-shadow: var(--shadow);
+      line-height: 1.1;
+      font-size: 0.85rem;
+    }
+
+    h1 {
+      margin: 10px 0 0;
+      font-size: 1.3rem;
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      color: #355a7a;
+      font-size: 0.92rem;
+    }
+
+    .card {
+      background: var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    input,
+    select,
+    textarea,
+    button {
+      width: 100%;
+      font: inherit;
+      border-radius: 10px;
+      border: 1px solid #c8dcee;
+      padding: 10px 12px;
+    }
+
+    textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    .dates-list {
+      border: 1px solid #dce9f6;
+      border-radius: 12px;
+      padding: 10px;
+      max-height: 260px;
+      overflow: auto;
+      background: #fcfeff;
+    }
+
+    .date-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+    }
+
+    .date-item:hover {
+      background: #f2f9ff;
+      border-color: #d6ebff;
+    }
+
+    .date-item input {
+      width: auto;
+      accent-color: var(--sky);
+    }
+
+    .date-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .date-time {
+      color: #5a7997;
+      font-size: 0.82rem;
+    }
+
+    .cost-box {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 10px;
+      background: #f7fcff;
+      border: 1px solid #d7ebff;
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+
+    .hint {
+      font-weight: 500;
+      color: #486a89;
+      font-size: 0.85rem;
+      margin-top: 4px;
+    }
+
+    .btn-primary {
+      margin-top: 12px;
+      border: none;
+      color: var(--white);
+      font-weight: 700;
+      background: linear-gradient(90deg, var(--sky), #4fbeff);
+      box-shadow: 0 8px 20px rgba(47, 168, 255, 0.3);
+      cursor: pointer;
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .status {
+      margin-top: 12px;
+      font-size: 0.9rem;
+      min-height: 24px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      border: 3px solid #d7ecff;
+      border-top-color: var(--sky);
+      animation: spin 0.8s linear infinite;
+      display: none;
+    }
+
+    .spinner.show {
+      display: inline-block;
+    }
+
+    .success {
+      color: var(--success);
+      font-weight: 600;
+    }
+
+    .error {
+      color: var(--danger);
+      font-weight: 600;
+    }
+
+    .admin h2 {
+      margin-top: 0;
+    }
+
+    .admin-lock {
+      display: flex;
+      gap: 10px;
+      flex-direction: column;
+    }
+
+    .admin-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 0.86rem;
+    }
+
+    .admin-table th,
+    .admin-table td {
+      border: 1px solid #dbe8f5;
+      padding: 8px;
+      text-align: left;
+    }
+
+    .admin-table th {
+      background: #f0f8ff;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @media (min-width: 740px) {
+      .grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      h1 {
+        font-size: 1.65rem;
+      }
+
+      .card {
+        padding: 20px;
+      }
+
+      .admin-lock {
+        flex-direction: row;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="brand">
+      <img id="logo" class="logo" src="logo-cynthia.png" alt="Logo ASD Cynthia 1920" />
+      <div id="logoFallback" class="brand-fallback hidden">ASD<br />CYNTHIA<br />1920</div>
+      <h1>Prenotazioni Allenamenti Individuali / Mini-Gruppi</h1>
+      <p class="subtitle">ASD Cynthia 1920 · Mercoledì (15:30 - 16:30) · Marzo / Aprile / Maggio 2025</p>
+    </header>
+
+    <section class="card">
+      <form id="bookingForm">
+        <div class="grid">
+          <div>
+            <label for="athleteName">Nome e Cognome Atleta</label>
+            <input id="athleteName" name="athleteName" required />
+          </div>
+
+          <div>
+            <label for="parentPhone">Telefono Genitore</label>
+            <input id="parentPhone" name="parentPhone" type="tel" required />
+          </div>
+
+          <div>
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" required />
+          </div>
+
+          <div>
+            <label for="birthYear">Anno</label>
+            <select id="birthYear" name="birthYear" required>
+              <option value="">Seleziona anno</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="margin-top: 12px;">
+          <label for="notes">Note</label>
+          <textarea id="notes" name="notes" placeholder="Allergie, richieste, informazioni aggiuntive..."></textarea>
+        </div>
+
+        <div style="margin-top: 12px;">
+          <label>Date disponibili (Mercoledì)</label>
+          <div id="datesList" class="dates-list"></div>
+          <div class="cost-box" id="costSummary">Seleziona almeno una data per visualizzare il riepilogo costi.</div>
+          <p class="hint" id="costHint"></p>
+        </div>
+
+        <button id="submitButton" type="submit" class="btn-primary">Invia Prenotazione</button>
+        <div id="status" class="status">
+          <span id="spinner" class="spinner"></span>
+          <span id="statusText"></span>
+        </div>
+      </form>
+    </section>
+
+    <section class="card admin">
+      <h2>Pannello Allenatore (Admin)</h2>
+      <div class="admin-lock" id="adminLock">
+        <input id="adminPassword" type="password" placeholder="Inserisci password admin" />
+        <button id="unlockAdmin" type="button">Sblocca</button>
+      </div>
+      <p id="adminMessage" class="hint"></p>
+
+      <div id="adminContent" class="hidden">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Atleta</th>
+              <th>Anno</th>
+              <th>Date</th>
+              <th>Contatto</th>
+            </tr>
+          </thead>
+          <tbody id="adminRows"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const GOOGLE_SCRIPT_URL = "YOUR_GOOGLE_SCRIPT_URL";
+    const FIXED_TIME = "15:30 - 16:30";
+    const ADMIN_PASSWORD = "Cynthia2025";
+
+    const mockBookings = [
+      { athlete: "Luca Bianchi", year: "2011", dates: "05/03, 12/03, 19/03", contact: "3331234567" },
+      { athlete: "Marco Rossi", year: "2010", dates: "02/04, 09/04", contact: "3287654321" },
+      { athlete: "Giorgia Verdi", year: "2012", dates: "07/05, 14/05, 21/05, 28/05", contact: "3291112223" },
+    ];
+
+    const months = [
+      { name: "Marzo", month: 2 },
+      { name: "Aprile", month: 3 },
+      { name: "Maggio", month: 4 },
+    ];
+
+    const form = document.getElementById("bookingForm");
+    const datesList = document.getElementById("datesList");
+    const birthYearSelect = document.getElementById("birthYear");
+    const costSummary = document.getElementById("costSummary");
+    const costHint = document.getElementById("costHint");
+    const spinner = document.getElementById("spinner");
+    const statusText = document.getElementById("statusText");
+    const submitButton = document.getElementById("submitButton");
+
+    function fillBirthYears() {
+      for (let year = 2009; year <= 2013; year++) {
+        const option = document.createElement("option");
+        option.value = String(year);
+        option.textContent = String(year);
+        birthYearSelect.appendChild(option);
+      }
+    }
+
+    function getWednesdaysOfMonth(year, monthIndex) {
+      const dates = [];
+      const date = new Date(year, monthIndex, 1);
+
+      while (date.getMonth() === monthIndex) {
+        if (date.getDay() === 3) {
+          dates.push(new Date(date));
+        }
+        date.setDate(date.getDate() + 1);
+      }
+      return dates;
+    }
+
+    function formatDate(date) {
+      return date.toLocaleDateString("it-IT", { day: "2-digit", month: "2-digit", year: "numeric" });
+    }
+
+    function createDatesCheckboxes() {
+      const fragment = document.createDocumentFragment();
+
+      months.forEach(({ name, month }) => {
+        const heading = document.createElement("p");
+        heading.style.margin = "10px 0 6px";
+        heading.style.fontWeight = "700";
+        heading.textContent = name;
+        fragment.appendChild(heading);
+
+        const monthDates = getWednesdaysOfMonth(2025, month);
+        monthDates.forEach((date) => {
+          const id = `date-${date.toISOString().slice(0, 10)}`;
+          const wrapper = document.createElement("label");
+          wrapper.className = "date-item";
+          wrapper.htmlFor = id;
+
+          wrapper.innerHTML = `
+            <input id="${id}" type="checkbox" name="trainingDates" value="${date.toISOString()}">
+            <span class="date-meta">
+              <span>${formatDate(date)}</span>
+              <span class="date-time">Orario: ${FIXED_TIME}</span>
+            </span>
+          `;
+          fragment.appendChild(wrapper);
+        });
+      });
+
+      datesList.appendChild(fragment);
+    }
+
+    function getSelectedDateObjects() {
+      return [...document.querySelectorAll('input[name="trainingDates"]:checked')]
+        .map((input) => new Date(input.value));
+    }
+
+    function calculateCostMessage(selectedDates) {
+      if (selectedDates.length === 0) {
+        return {
+          summary: "Seleziona almeno una data per visualizzare il riepilogo costi.",
+          hint: "Tariffa base: 5€ per singola data.",
+        };
+      }
+
+      if (selectedDates.length === 1) {
+        return {
+          summary: "Totale indicativo: 5€",
+          hint: "Hai selezionato una singola data.",
+        };
+      }
+
+      const selectedByMonth = selectedDates.reduce((acc, date) => {
+        const month = date.getMonth();
+        acc[month] = (acc[month] || 0) + 1;
+        return acc;
+      }, {});
+
+      const allDatesCount = months
+        .map(({ month }) => getWednesdaysOfMonth(2025, month).length)
+        .reduce((sum, count) => sum + count, 0);
+
+      const fullMonthSelected = months.some(({ month }) => {
+        const totalMonth = getWednesdaysOfMonth(2025, month).length;
+        return (selectedByMonth[month] || 0) === totalMonth;
+      });
+
+      const fullPackage = selectedDates.length === allDatesCount;
+
+      if (fullPackage) {
+        return {
+          summary: "Pacchetto completo selezionato ✅",
+          hint: "Consigliato: formula 10€ mensili (totale 30€ per 3 mesi).",
+        };
+      }
+
+      if (fullMonthSelected) {
+        return {
+          summary: "Hai selezionato tutte le date di almeno un mese ✅",
+          hint: "Consigliato: opzione 10€ mensili per il/i mese/i completo/i.",
+        };
+      }
+
+      return {
+        summary: `Date selezionate: ${selectedDates.length} · Tariffa base 5€ a seduta`,
+        hint: "Se completi un mese, puoi aderire alla formula 10€ mensili.",
+      };
+    }
+
+    async function sendToGoogleSheet(formData) {
+      return fetch(GOOGLE_SCRIPT_URL, {
+        method: "POST",
+        mode: "cors",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(formData),
+      });
+    }
+
+    function updateCostPreview() {
+      const selected = getSelectedDateObjects();
+      const { summary, hint } = calculateCostMessage(selected);
+      costSummary.textContent = summary;
+      costHint.textContent = hint;
+    }
+
+    function setStatus(message, type = "") {
+      statusText.textContent = message;
+      statusText.className = type;
+    }
+
+    function setLoading(isLoading) {
+      submitButton.disabled = isLoading;
+      spinner.classList.toggle("show", isLoading);
+    }
+
+    form.addEventListener("change", (event) => {
+      if (event.target.name === "trainingDates") {
+        updateCostPreview();
+      }
+    });
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const selectedDates = getSelectedDateObjects();
+      if (selectedDates.length === 0) {
+        setStatus("Seleziona almeno una data prima di inviare.", "error");
+        return;
+      }
+
+      const formData = {
+        athleteName: document.getElementById("athleteName").value.trim(),
+        parentPhone: document.getElementById("parentPhone").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        birthYear: document.getElementById("birthYear").value,
+        notes: document.getElementById("notes").value.trim(),
+        trainingDates: selectedDates.map((d) => formatDate(d)),
+        trainingTime: FIXED_TIME,
+        submittedAt: new Date().toISOString(),
+      };
+
+      try {
+        setLoading(true);
+        setStatus("Invio in corso...", "");
+
+        const response = await sendToGoogleSheet(formData);
+        if (!response.ok) throw new Error("Errore durante il salvataggio");
+
+        form.reset();
+        updateCostPreview();
+
+        setStatus(
+          "✅ Prenotazione inviata con successo. Saldo al campo o tramite IBAN: IT00X0000000000000000000000",
+          "success"
+        );
+      } catch (error) {
+        setStatus("❌ Invio non riuscito. Riprova tra qualche minuto.", "error");
+      } finally {
+        setLoading(false);
+      }
+    });
+
+    document.getElementById("unlockAdmin").addEventListener("click", () => {
+      const password = document.getElementById("adminPassword").value;
+      const adminMessage = document.getElementById("adminMessage");
+      const adminContent = document.getElementById("adminContent");
+      const adminRows = document.getElementById("adminRows");
+
+      if (password !== ADMIN_PASSWORD) {
+        adminMessage.textContent = "Password errata.";
+        adminMessage.className = "error";
+        return;
+      }
+
+      adminMessage.textContent = "Accesso autorizzato.";
+      adminMessage.className = "success";
+      adminContent.classList.remove("hidden");
+
+      adminRows.innerHTML = mockBookings
+        .map(
+          (row) => `
+          <tr>
+            <td>${row.athlete}</td>
+            <td>${row.year}</td>
+            <td>${row.dates}</td>
+            <td>${row.contact}</td>
+          </tr>`
+        )
+        .join("");
+    });
+
+    document.getElementById("logo").addEventListener("error", () => {
+      document.getElementById("logo").classList.add("hidden");
+      document.getElementById("logoFallback").classList.remove("hidden");
+    });
+
+    fillBirthYears();
+    createDatesCheckboxes();
+    updateCostPreview();
+  </script>
+</body>
+</html>
