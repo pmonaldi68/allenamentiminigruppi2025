@@ -1,0 +1,1 @@
+# allenamentiminigruppi2025
